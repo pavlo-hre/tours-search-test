@@ -1,6 +1,10 @@
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { CountriesService, DestinationField, type GeoItem } from "@/features/destination";
-import { ToursSearchService, selectToursSearchLoading } from "@/features/tours";
+import {
+  ToursSearchService,
+  selectToursSearchLoading,
+  selectPrevSearchCountryId,
+} from "@/features/tours";
 import { useAppSelector } from "@/shared/hooks/redux";
 import { Button } from "@/shared/ui/Button";
 import styles from "./DestinationForm.module.css";
@@ -26,6 +30,7 @@ export const DestinationForm = () => {
   });
 
   const isLoading = useAppSelector(selectToursSearchLoading);
+  const prevSearchCountryId = useAppSelector(selectPrevSearchCountryId);
 
   const selectedDestination = useWatch({
     control,
@@ -47,8 +52,14 @@ export const DestinationForm = () => {
     });
   };
 
+  const submitDisabledWhileLoading = !!(
+    isLoading &&
+    selectedDestination &&
+    CountriesService.getCountryId(selectedDestination) === prevSearchCountryId
+  );
+
   const onSubmit = async (data: SearchFormData) => {
-    if (isLoading) {
+    if (submitDisabledWhileLoading) {
       return;
     }
 
@@ -79,6 +90,9 @@ export const DestinationForm = () => {
           control={control}
           render={({ field }) => (
             <DestinationField
+              inputProps={{
+                id: "destinationField",
+              }}
               value={field.value}
               onChange={value => {
                 setValue("selectedDestination", null);
@@ -96,8 +110,8 @@ export const DestinationForm = () => {
           render={({ field }) => <input type="hidden" value={field.value?.value ?? ""} />}
         />
       </div>
-      <Button type="submit" className={styles.submitButton} disabled={isLoading}>
-        {isLoading ? "Пошук турів..." : "Знайти"}
+      <Button type="submit" className={styles.submitButton} disabled={submitDisabledWhileLoading}>
+        {submitDisabledWhileLoading ? "Пошук турів..." : "Знайти"}
       </Button>
     </form>
   );

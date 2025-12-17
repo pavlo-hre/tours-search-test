@@ -31,3 +31,13 @@ export const selectToursByCountry = createSelector(
 export const selectToursSearchError = createSelector(selectToursState, state => state.error);
 
 export const selectToursSearchLoading = createSelector(selectToursState, state => state.isLoading);
+
+export const selectToursSearchCancelling = createSelector(
+  selectToursState,
+  state => state.isSearchCancelling
+);
+
+export const selectPrevSearchCountryId = createSelector(
+  selectToursState,
+  state => state.prevCountryId
+);

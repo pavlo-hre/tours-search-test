@@ -4,6 +4,7 @@ import {
   selectToursSearchLoading,
   selectToursSearchCountryId,
   selectToursByCountry,
+  selectToursSearchCancelling,
 } from "@/features/tours";
 import styles from "./SearchResults.module.css";
 import { ToursList } from "@/features/tours";
@@ -13,13 +14,19 @@ export const SearchResults = () => {
   const tours = useAppSelector(selectToursByCountry);
   const error = useAppSelector(selectToursSearchError);
   const toursCountryId = useAppSelector(selectToursSearchCountryId);
+  const isCancelling = useAppSelector(selectToursSearchCancelling);
 
   const renderContent = () => {
     if (isLoading) {
       return (
         <div className={styles.loading}>
           <div className={styles.spinner}></div>
-          <p>Завантаження результатів пошуку...</p>
+          <p>
+            {isCancelling
+              ? "Скасування результатів пошуку..."
+              : "Завантаження результатів пошуку..."}
+            .
+          </p>
         </div>
       );
     }

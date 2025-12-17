@@ -13,13 +13,16 @@ export {
   searchStarted,
   setTours,
   searchFailed,
-  searchReset,
   searchSkipped,
+  setSearchCancelling,
+  setSearchLoading,
 } from "./model/tours/toursSlice";
-// Redux Selectors
 export {
+  // Redux Selectors
   selectToursSearchError,
   selectToursByCountry,
   selectToursSearchCountryId,
   selectToursSearchLoading,
+  selectPrevSearchCountryId,
+  selectToursSearchCancelling,
 } from "./model/tours/selectors";

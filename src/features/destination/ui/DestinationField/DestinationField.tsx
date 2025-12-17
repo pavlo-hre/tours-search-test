@@ -1,6 +1,7 @@
 import { ComboBox } from "@/shared/ui/ComboBox";
 import { LocationIcon, HotelIcon, CountryIcon } from "@/shared/ui/icons";
 import { type GeoItem, useDestinationOptions } from "@/features/destination";
+import type { InputHTMLAttributes } from "react";
 import styles from "./DestinationField.module.css";
 
 interface DestinationFieldProps {
@@ -8,6 +9,7 @@ interface DestinationFieldProps {
   onChange: (value: string) => void;
   onSelect: (item: GeoItem | null) => void;
   selectedItem: GeoItem | null;
+  inputProps?: InputHTMLAttributes<HTMLInputElement>;
 }
 
 export const DestinationField = ({
@@ -15,6 +17,7 @@ export const DestinationField = ({
   onChange,
   onSelect,
   selectedItem,
+  inputProps,
 }: DestinationFieldProps) => {
   const { options } = useDestinationOptions({ inputValue: value, selectedItem });
 
@@ -48,7 +51,7 @@ export const DestinationField = ({
       value={value}
       onChange={onChange}
       onSelect={onSelect}
-      placeholder="Виберіть країну, місто або готель..."
+      inputProps={{ ...inputProps, value, placeholder: "Виберіть країну, місто або готель..." }}
       noOptionsText="Нічого не знайдено"
       renderOption={renderOption}
     />

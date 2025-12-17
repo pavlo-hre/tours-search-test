@@ -7,6 +7,8 @@ export interface ToursSearchState {
   tours: Record<string, Tour[]>;
   error: ErrorResponse | null;
   countryId: string | null;
+  prevCountryId: string | null;
+  isSearchCancelling?: boolean;
 }
 
 const initialState: ToursSearchState = {
@@ -14,6 +16,8 @@ const initialState: ToursSearchState = {
   tours: {},
   error: null,
   countryId: null,
+  prevCountryId: null,
+  isSearchCancelling: false,
 };
 
 const toursSlice = createSlice({
@@ -24,6 +28,7 @@ const toursSlice = createSlice({
       state.isLoading = true;
       state.error = null;
       state.countryId = action.payload;
+      state.prevCountryId = state.countryId;
     },
 
     setTours: (state, action: PayloadAction<Tour[]>) => {
@@ -41,11 +46,23 @@ const toursSlice = createSlice({
       state.isLoading = false;
     },
 
-    searchReset: () => initialState,
+    setSearchLoading: (state, action: PayloadAction<boolean>) => {
+      state.isLoading = action.payload;
+    },
+
+    setSearchCancelling: (state, action: PayloadAction<boolean>) => {
+      state.isSearchCancelling = action.payload;
+    },
   },
 });
 
-export const { searchStarted, setTours, searchFailed, searchReset, searchSkipped } =
-  toursSlice.actions;
+export const {
+  searchStarted,
+  setTours,
+  searchFailed,
+  searchSkipped,
+  setSearchCancelling,
+  setSearchLoading,
+} = toursSlice.actions;
 
 export default toursSlice.reducer;
