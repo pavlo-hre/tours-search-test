@@ -1,7 +1,10 @@
 import { configureStore } from "@reduxjs/toolkit";
+import countriesReducer from "../features/destination/model/countries/countriesSlice.ts";
 
 export const store = configureStore({
-  reducer: {},
+  reducer: {
+    countries: countriesReducer,
+  },
   middleware: getDefaultMiddleware => getDefaultMiddleware(),
 });
 

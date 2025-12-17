@@ -1,0 +1,33 @@
+.form {
+  background-color: var(--color-white);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-8);
+  box-shadow:
+    0 1px 3px 0 rgba(0, 0, 0, 0.1),
+    0 1px 2px -1px rgba(0, 0, 0, 0.1);
+  max-width: 440px;
+  width: 100%;
+}
+
+.formTitle {
+  font-size: 24px;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+  margin: 0 0 var(--spacing-6) 0;
+  text-align: center;
+}
+
+.formField {
+  margin-bottom: var(--spacing-4);
+}
+
+.error {
+  display: block;
+  color: var(--color-error);
+  font-size: 14px;
+  margin-top: var(--spacing-2);
+}
+
+.submitButton {
+  margin-top: var(--spacing-4);
+}
