@@ -47,4 +47,18 @@ export class CountriesService extends BaseReduxService {
       flag: country.flag,
     }));
   }
+
+  static getCountryId(selectedItem: GeoItem | null): string | null {
+    if (!selectedItem) return null;
+
+    if (selectedItem.type === "country") {
+      return selectedItem.id || selectedItem.value.toString();
+    }
+
+    if ("countryId" in selectedItem && selectedItem.countryId) {
+      return selectedItem.countryId;
+    }
+
+    return null;
+  }
 }

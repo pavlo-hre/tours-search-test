@@ -1,5 +1,7 @@
 import { Controller, useForm, useWatch } from "react-hook-form";
-import { DestinationField, type GeoItem } from "@/features/destination";
+import { CountriesService, DestinationField, type GeoItem } from "@/features/destination";
+import { ToursSearchService, selectToursSearchLoading } from "@/features/tours";
+import { useAppSelector } from "@/shared/hooks/redux";
 import { Button } from "@/shared/ui/Button";
 import styles from "./DestinationForm.module.css";
 
@@ -23,7 +25,7 @@ export const DestinationForm = () => {
     },
   });
 
-  const isLoading = false;
+  const isLoading = useAppSelector(selectToursSearchLoading);
 
   const selectedDestination = useWatch({
     control,
@@ -38,15 +40,35 @@ export const DestinationForm = () => {
     }
   };
 
-  const onSubmit = (data: SearchFormData) => {
-    if (!data.selectedDestination) {
-      setError("selectedDestination", {
-        type: "required",
-        message: "Будь ласка оберіть напрямок зі списку",
-      });
+  const setDestinationError = () => {
+    setError("selectedDestination", {
+      type: "required",
+      message: "Будь ласка оберіть напрямок зі списку",
+    });
+  };
+
+  const onSubmit = async (data: SearchFormData) => {
+    if (isLoading) {
       return;
     }
+
+    if (!data.selectedDestination) {
+      setDestinationError();
+      return;
+    }
+    try {
+      const countryId = CountriesService.getCountryId(data.selectedDestination);
+      if (countryId) {
+        await ToursSearchService.searchPrices(countryId);
+      } else {
+        setDestinationError();
+      }
+    } catch (error) {
+      console.error("Search failed:", error);
+    }
   };
+
+  const errorMsg = errors.selectedDestination?.message;
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className={styles.form}>
@@ -67,9 +89,7 @@ export const DestinationForm = () => {
             />
           )}
         />
-        {errors.selectedDestination?.message && (
-          <span className={styles.error}>{String(errors.selectedDestination.message)}</span>
-        )}
+        {errorMsg && <span className={styles.error}>{String(errorMsg)}</span>}
         <Controller
           name="selectedDestination"
           control={control}

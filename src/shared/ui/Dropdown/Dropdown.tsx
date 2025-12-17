@@ -129,6 +129,9 @@ export const Dropdown = <T extends DropdownOption = DropdownOption>({
       case "Enter":
         if (isOpened && activeIndex >= 0) {
           handleOptionClick(options[activeIndex]);
+        } else if (isOpened) {
+          handleOpenedState(false);
+          setActiveIndex(-1);
         }
         break;
       case "Escape":
