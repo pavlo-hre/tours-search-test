@@ -19,7 +19,7 @@ export class CountriesService extends BaseReduxService {
   }
 
   static checkIfCountriesLoadedToState(): boolean {
-    return this.getCountriesFromState.length > 0;
+    return this.getCountriesFromState().length > 0;
   }
 
   static async loadCountriesToStore(): Promise<void> {

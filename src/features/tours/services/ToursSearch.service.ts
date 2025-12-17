@@ -1,4 +1,4 @@
-import { startSearchPrices, getSearchPrices } from "@/shared/api/api";
+import { startSearchPrices, getSearchPrices, getHotels, type HotelsMap } from "@/shared/api/api";
 import { delay, waitUntil } from "@/shared/lib/asyncHelpers";
 import type {
   StartSearchResponse,
@@ -9,18 +9,19 @@ import type {
 } from "@/shared/api/api";
 import { BaseReduxService } from "@/shared/lib";
 import { ApiTransformService } from "@/shared/lib/ApiTransform.service";
-import {
-  searchFailed,
-  searchStarted,
-  searchSuccess,
-} from "@/features/tours/model/tours/toursSlice.ts";
+import { searchFailed, searchSkipped, searchStarted, setTours } from "@/features/tours";
 
 export class ToursSearchService extends BaseReduxService {
   private static readonly MAX_RETRIES = 2;
   private static readonly POLL_INTERVAL = 1000;
 
   static async searchPrices(countryId: string): Promise<void> {
-    this.dispatch(searchStarted());
+    this.dispatch(searchStarted(countryId));
+
+    if (this.checkIfToursByCountryLoaded(countryId)) {
+      this.dispatch(searchSkipped());
+      return;
+    }
 
     let attempt = 0;
 
@@ -30,10 +31,21 @@ export class ToursSearchService extends BaseReduxService {
         await waitUntil(waitUntilTime, this.POLL_INTERVAL);
 
         const pricesMap = await this.pollResults(token);
-
         const pricesArray = this.transformAndSortPrices(pricesMap);
 
-        this.dispatch(searchSuccess(pricesArray));
+        if (pricesArray.length) {
+          const hotelsMap = await this.fetchHotels(countryId);
+
+          const tours = pricesArray.map(price => ({
+            ...price,
+            hotel: price?.hotelID ? hotelsMap[price.hotelID] : undefined,
+          }));
+
+          this.dispatch(setTours(tours));
+          return;
+        }
+
+        this.dispatch(setTours([]));
         return;
       } catch (error) {
         attempt++;
@@ -100,5 +112,14 @@ export class ToursSearchService extends BaseReduxService {
   private static transformAndSortPrices(pricesMap: PricesMap): PriceOffer[] {
     const pricesArray = ApiTransformService.mapToArray<PriceOffer>(pricesMap);
     return pricesArray.sort((a, b) => a.amount - b.amount);
+  }
+
+  static async fetchHotels(countryId: string): Promise<HotelsMap> {
+    const response = await getHotels(countryId);
+    return await response.json();
+  }
+
+  static checkIfToursByCountryLoaded(countryId: string): boolean {
+    return !!this.state.tours.tours[countryId];
   }
 }

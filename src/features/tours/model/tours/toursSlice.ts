@@ -1,49 +1,51 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { PriceOffer, ErrorResponse } from "@/shared/api/api";
+import type { ErrorResponse } from "@/shared/api/api";
+import type { Tour } from "@/features/tours";
 
 export interface ToursSearchState {
   isLoading: boolean;
-  loaded: boolean;
-  prices: PriceOffer[];
+  tours: Record<string, Tour[]>;
   error: ErrorResponse | null;
+  countryId: string | null;
 }
 
 const initialState: ToursSearchState = {
   isLoading: false,
-  loaded: false,
-  prices: [],
+  tours: {},
   error: null,
+  countryId: null,
 };
 
 const toursSlice = createSlice({
   name: "toursSearch",
   initialState,
   reducers: {
-    searchStarted: state => {
+    searchStarted: (state, action: PayloadAction<string>) => {
       state.isLoading = true;
-      state.prices = [];
       state.error = null;
-      state.loaded = false;
+      state.countryId = action.payload;
     },
 
-    searchSuccess: (state, action: PayloadAction<PriceOffer[]>) => {
+    setTours: (state, action: PayloadAction<Tour[]>) => {
       state.isLoading = false;
-      state.prices = action.payload;
+      state.tours[state.countryId as string] = action.payload;
       state.error = null;
-      state.loaded = true;
     },
 
     searchFailed: (state, action: PayloadAction<ErrorResponse>) => {
       state.isLoading = false;
       state.error = action.payload;
-      state.prices = [];
-      state.loaded = false;
+    },
+
+    searchSkipped: state => {
+      state.isLoading = false;
     },
 
     searchReset: () => initialState,
   },
 });
 
-export const { searchStarted, searchSuccess, searchFailed, searchReset } = toursSlice.actions;
+export const { searchStarted, setTours, searchFailed, searchReset, searchSkipped } =
+  toursSlice.actions;
 
 export default toursSlice.reducer;

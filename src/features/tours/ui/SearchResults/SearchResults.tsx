@@ -2,16 +2,17 @@ import { useAppSelector } from "@/shared/hooks/redux";
 import {
   selectToursSearchError,
   selectToursSearchLoading,
-  selectPricesArray,
-  selectToursLoaded,
+  selectToursSearchCountryId,
+  selectToursByCountry,
 } from "@/features/tours";
 import styles from "./SearchResults.module.css";
+import { ToursList } from "@/features/tours";
 
 export const SearchResults = () => {
   const isLoading = useAppSelector(selectToursSearchLoading);
-  const prices = useAppSelector(selectPricesArray);
+  const tours = useAppSelector(selectToursByCountry);
   const error = useAppSelector(selectToursSearchError);
-  const toursLoaded = useAppSelector(selectToursLoaded);
+  const toursCountryId = useAppSelector(selectToursSearchCountryId);
 
   const renderContent = () => {
     if (isLoading) {
@@ -32,11 +33,11 @@ export const SearchResults = () => {
       );
     }
 
-    if (!toursLoaded) {
+    if (!toursCountryId) {
       return null;
     }
 
-    if (prices.length === 0) {
+    if (tours.length === 0) {
       return (
         <div className={styles.empty}>
           <p>За вашим запитом турів не знайдено</p>
@@ -44,15 +45,10 @@ export const SearchResults = () => {
       );
     }
 
-    if (prices.length > 0) {
+    if (tours.length > 0) {
       return (
         <div className={styles.results}>
-          <h3>Знайдено турів: {prices.length}</h3>
-          <div>
-            {prices.map(price => (
-              <div key={price.id}>{price.hotelID}</div>
-            ))}
-          </div>
+          <ToursList tours={tours} />
         </div>
       );
     }

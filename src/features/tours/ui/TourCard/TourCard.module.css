@@ -1,0 +1,71 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-white);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-4);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  text-align: left;
+}
+
+.cardImageBox {
+  width: 100%;
+  max-height: 150px;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-2);
+
+  img {
+    object-fit: cover;
+    width: 100%;
+  }
+}
+
+.title {
+  font-size: 22px;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-gray-900);
+}
+
+.locationBox {
+  display: flex;
+  gap: var(--spacing-2);
+  margin-bottom: var(--spacing-1);
+  align-items: center;
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-gray-700);
+}
+
+.flag {
+  width: 20px;
+  height: 15px;
+  object-fit: cover;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.datesBox {
+  margin-bottom: var(--spacing-2);
+  color: var(--color-gray-700);
+  font-weight: var(--font-weight-semibold);
+  font-size: 14px;
+}
+
+.dateTitle {
+  font-size: 12px;
+}
+
+.price {
+  font-size: 18px;
+  font-weight: var(--font-weight-bold);
+  margin-bottom: var(--spacing-2);
+}
+
+.link {
+  color: var(--color-primary-dark);
+  text-decoration: none;
+  font: inherit;
+  pointer-events: none;
+  font-size: 14px;
+}

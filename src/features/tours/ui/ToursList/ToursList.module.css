@@ -1,0 +1,11 @@
+.grid {
+  display: grid;
+  margin: 0 auto;
+  grid-template-columns: repeat(2, minmax(250px, 300px));
+  gap: var(--spacing-4);
+  justify-content: center;
+
+  @media (max-width: 565px) {
+    grid-template-columns: repeat(1, minmax(250px, 440px));
+  }
+}
